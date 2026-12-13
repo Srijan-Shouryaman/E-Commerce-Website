@@ -4,6 +4,12 @@ from app.models.brand import Brand
 from app.models.category import AttributeDefinition, Category, CategoryAttribute
 from app.models.customer_profile import CustomerProfile
 from app.models.idempotency_key import IdempotencyKey
+from app.models.inventory import (
+    InventoryAdjustment,
+    InventoryItem,
+    SerialNumber,
+    StockReservation,
+)
 from app.models.permission import Permission
 from app.models.product import (
     Product,
@@ -27,6 +33,8 @@ __all__ = [
     "CategoryAttribute",
     "CustomerProfile",
     "IdempotencyKey",
+    "InventoryAdjustment",
+    "InventoryItem",
     "Permission",
     "Product",
     "ProductAttributeValue",
@@ -36,6 +44,8 @@ __all__ = [
     "RateLimitEntry",
     "RefreshSession",
     "Role",
+    "SerialNumber",
+    "StockReservation",
     "StoreSetting",
     "User",
     "Vendor",
