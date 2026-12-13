@@ -12,11 +12,14 @@ from app.core.security import (
     create_access_token,
     create_refresh_token,
     decode_token,
+    hash_password,
     verify_password,
 )
+from app.models.customer_profile import CustomerProfile
 from app.models.refresh_session import RefreshSession
+from app.models.role import Role
 from app.models.user import User
-from app.schemas.auth import TokenPair
+from app.schemas.auth import RegisterRequest, TokenPair
 
 
 def _unauthorized(detail: str) -> HTTPException:
@@ -38,6 +41,32 @@ def authenticate(db: Session, email: str, password: str) -> User | None:
     ).scalar_one_or_none()
     if user is None or not verify_password(password, user.hashed_password):
         return None
+    return user
+
+
+def register(db: Session, data: RegisterRequest) -> User:
+    """Public shopper self-registration. Always assigns the `customer` role."""
+    email = data.email.strip().lower()
+    if db.execute(select(User.id).where(User.email == email)).first() is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Email already registered")
+
+    customer_role = db.execute(
+        select(Role).where(Role.name == "customer")
+    ).scalar_one_or_none()
+    roles = [customer_role] if customer_role is not None else []
+
+    user = User(
+        email=email,
+        full_name=data.full_name,
+        hashed_password=hash_password(data.password),
+        roles=roles,
+    )
+    db.add(user)
+    db.flush()
+
+    db.add(CustomerProfile(user_id=user.id, phone=data.phone))
+    db.commit()
+    db.refresh(user)
     return user
 
 

@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.security import hash_password
@@ -9,15 +9,16 @@ from app.schemas.user import UserCreate, UserUpdate
 from app.services import auth_service
 
 
-def list_users(db: Session, skip: int = 0, limit: int = 50) -> list[User]:
+def list_users(db: Session, page: int = 1, page_size: int = 20) -> tuple[list[User], int]:
+    total = int(db.execute(select(func.count(User.id))).scalar_one())
     stmt = (
         select(User)
         .options(selectinload(User.roles))
         .order_by(User.id)
-        .offset(skip)
-        .limit(limit)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
     )
-    return list(db.execute(stmt).scalars())
+    return list(db.execute(stmt).scalars()), total
 
 
 def get_user(db: Session, user_id: int) -> User:

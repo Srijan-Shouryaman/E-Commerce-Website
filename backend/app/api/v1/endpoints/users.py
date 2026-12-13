@@ -1,10 +1,11 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
-from app.api.dependencies import DbSession, has_permissions, require_permission
+from app.api.dependencies import DbSession, Pagination, has_permissions, require_permission
 from app.core.permissions import Permission
 from app.models.user import User
+from app.schemas.common import PaginatedResponse, paginate
 from app.schemas.user import UserCreate, UserRead, UserUpdate
 from app.services import user_service
 
@@ -21,15 +22,12 @@ def _check_can_assign_roles(caller: User) -> None:
 
 @router.get(
     "",
-    response_model=list[UserRead],
+    response_model=PaginatedResponse[UserRead],
     dependencies=[Depends(require_permission(Permission.USERS_READ))],
 )
-def list_users(
-    db: DbSession,
-    skip: int = Query(0, ge=0),
-    limit: int = Query(50, ge=1, le=200),
-):
-    return user_service.list_users(db, skip, limit)
+def list_users(db: DbSession, pagination: Pagination):
+    items, total = user_service.list_users(db, pagination.page, pagination.page_size)
+    return paginate(items, total=total, page=pagination.page, page_size=pagination.page_size)
 
 
 @router.get(

@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from app.core.permissions import Permission as PermissionCode, ROLES
 from app.models.permission import Permission as PermissionRow
 from app.models.role import Role
+from app.models.store_setting import DEFAULT_FEATURE_FLAGS, StoreSetting
+from app.models.vendor import Vendor
 
 
 def seed_rbac(db: Session) -> None:
@@ -38,5 +40,34 @@ def seed_rbac(db: Session) -> None:
         role.permissions = [
             permissions_by_name[permission.value] for permission in permission_codes
         ]
+
+    db.commit()
+
+
+def seed_platform_defaults(db: Session) -> None:
+    """Ensure default single vendor and store settings row exist."""
+    vendor = db.execute(
+        select(Vendor).where(Vendor.is_default.is_(True))
+    ).scalar_one_or_none()
+    if vendor is None:
+        db.add(
+            Vendor(
+                name="Default Store Vendor",
+                slug="default",
+                is_default=True,
+                is_active=True,
+            )
+        )
+
+    store_setting = db.execute(
+        select(StoreSetting).where(StoreSetting.store_key == "default")
+    ).scalar_one_or_none()
+    if store_setting is None:
+        db.add(
+            StoreSetting(
+                store_key="default",
+                feature_flags=dict(DEFAULT_FEATURE_FLAGS),
+            )
+        )
 
     db.commit()

@@ -1,12 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.api.dependencies import CurrentUser, DbSession
 from app.core.config import settings
-from app.schemas.auth import RefreshRequest, TokenPair
+from app.core.errors import error_response
+from app.core.rate_limit import rate_limit
+from app.schemas.auth import RefreshRequest, RegisterRequest, TokenPair
 from app.schemas.user import UserRead
 from app.services import auth_service
 
@@ -44,6 +45,7 @@ def _deliver(response: Response, tokens: TokenPair) -> TokenPair:
     """Cookie mode: put the refresh token in an HttpOnly cookie and drop it from the body."""
     if not settings.REFRESH_COOKIE_ENABLED:
         return tokens
+    assert tokens.refresh_token is not None
     _set_refresh_cookie(response, tokens.refresh_token)
     return TokenPair(access_token=tokens.access_token)  # refresh_token omitted
 
@@ -52,7 +54,23 @@ def _read_refresh_token(cookie: str | None, body: RefreshRequest | None) -> str 
     return cookie or (body.refresh_token if body else None)
 
 
-@router.post("/login", response_model=TokenPair, response_model_exclude_none=True)
+@router.post(
+    "/register",
+    response_model=UserRead,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[rate_limit("auth:register", limit=10, window_seconds=60)],
+)
+def register(body: RegisterRequest, db: DbSession):
+    """Public customer self-registration (assigns the `customer` role)."""
+    return auth_service.register(db, body)
+
+
+@router.post(
+    "/login",
+    response_model=TokenPair,
+    response_model_exclude_none=True,
+    dependencies=[rate_limit("auth:login", limit=20, window_seconds=60)],
+)
 def login(
     response: Response,
     db: DbSession,
@@ -63,8 +81,14 @@ def login(
     return _deliver(response, tokens)
 
 
-@router.post("/refresh", response_model=TokenPair, response_model_exclude_none=True)
+@router.post(
+    "/refresh",
+    response_model=TokenPair,
+    response_model_exclude_none=True,
+    dependencies=[rate_limit("auth:refresh", limit=30, window_seconds=60)],
+)
 def refresh(
+    request: Request,
     response: Response,
     db: DbSession,
     refresh_cookie: RefreshCookie = None,
@@ -83,13 +107,13 @@ def refresh(
     except HTTPException as exc:
         if not settings.REFRESH_COOKIE_ENABLED or exc.status_code != status.HTTP_401_UNAUTHORIZED:
             raise
-        # The session is dead: also remove the useless cookie from the browser.
-        # (Cookies set on the injected `response` are dropped when an exception is raised,
-        # so the error response is built by hand.)
-        error = JSONResponse(
+        # The session is dead: remove the useless cookie from the browser using the unified error format.
+        error = error_response(
             status_code=exc.status_code,
-            content={"detail": exc.detail},
-            headers=exc.headers,
+            code="UNAUTHORIZED",
+            message=exc.detail if isinstance(exc.detail, str) else "Unauthorized",
+            request=request,
+            headers=dict(exc.headers) if exc.headers else None,
         )
         _clear_refresh_cookie(error)
         return error
