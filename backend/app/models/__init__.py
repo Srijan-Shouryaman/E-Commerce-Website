@@ -1,6 +1,7 @@
 # Import every model so SQLAlchemy registers them on Base.metadata.
 from app.models.audit_log import AuditLog
 from app.models.brand import Brand
+from app.models.cart import Cart, CartItem, WishlistItem
 from app.models.category import AttributeDefinition, Category, CategoryAttribute
 from app.models.customer_profile import CustomerProfile
 from app.models.idempotency_key import IdempotencyKey
@@ -11,6 +12,7 @@ from app.models.inventory import (
     StockReservation,
 )
 from app.models.permission import Permission
+from app.models.pricing import Coupon, CouponRedemption, TaxRule
 from app.models.product import (
     Product,
     ProductAttributeValue,
@@ -29,8 +31,12 @@ __all__ = [
     "AttributeDefinition",
     "AuditLog",
     "Brand",
+    "Cart",
+    "CartItem",
     "Category",
     "CategoryAttribute",
+    "Coupon",
+    "CouponRedemption",
     "CustomerProfile",
     "IdempotencyKey",
     "InventoryAdjustment",
@@ -47,6 +53,8 @@ __all__ = [
     "SerialNumber",
     "StockReservation",
     "StoreSetting",
+    "TaxRule",
     "User",
     "Vendor",
+    "WishlistItem",
 ]
