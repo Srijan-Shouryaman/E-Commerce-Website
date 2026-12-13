@@ -1,4 +1,5 @@
 # Import every model so SQLAlchemy registers them on Base.metadata.
+from app.models.address import Address
 from app.models.audit_log import AuditLog
 from app.models.brand import Brand
 from app.models.cart import Cart, CartItem, WishlistItem
@@ -11,6 +12,14 @@ from app.models.inventory import (
     SerialNumber,
     StockReservation,
 )
+from app.models.order import (
+    Invoice,
+    Order,
+    OrderItem,
+    OrderItemSerial,
+    OrderStatusHistory,
+)
+from app.models.payment import Payment, PaymentTransaction
 from app.models.permission import Permission
 from app.models.pricing import Coupon, CouponRedemption, TaxRule
 from app.models.product import (
@@ -23,11 +32,13 @@ from app.models.product import (
 from app.models.rate_limit_entry import RateLimitEntry
 from app.models.refresh_session import RefreshSession
 from app.models.role import Role
+from app.models.shipping import ShippingRate, ShippingZone
 from app.models.store_setting import StoreSetting
 from app.models.user import User
 from app.models.vendor import Vendor
 
 __all__ = [
+    "Address",
     "AttributeDefinition",
     "AuditLog",
     "Brand",
@@ -41,6 +52,13 @@ __all__ = [
     "IdempotencyKey",
     "InventoryAdjustment",
     "InventoryItem",
+    "Invoice",
+    "Order",
+    "OrderItem",
+    "OrderItemSerial",
+    "OrderStatusHistory",
+    "Payment",
+    "PaymentTransaction",
     "Permission",
     "Product",
     "ProductAttributeValue",
@@ -51,6 +69,8 @@ __all__ = [
     "RefreshSession",
     "Role",
     "SerialNumber",
+    "ShippingRate",
+    "ShippingZone",
     "StockReservation",
     "StoreSetting",
     "TaxRule",

@@ -8,8 +8,10 @@ from app.api.v1.endpoints import (
     customers,
     health,
     inventory,
+    orders,
     pricing,
     settings,
+    shipping,
     users,
 )
 
@@ -25,3 +27,5 @@ api_router.include_router(catalog.router, tags=["catalog"])
 api_router.include_router(inventory.router, tags=["inventory"])
 api_router.include_router(pricing.router, tags=["pricing"])
 api_router.include_router(cart.router, tags=["cart-wishlist"])
+api_router.include_router(shipping.router, tags=["shipping"])
+api_router.include_router(orders.router, tags=["orders-payments"])
