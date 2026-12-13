@@ -37,11 +37,37 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     yield
 
 
+OPENAPI_TAGS = [
+    {"name": "health", "description": "Liveness and database readiness probes."},
+    {"name": "auth", "description": "Registration, OAuth2 login, rotating refresh sessions, logout."},
+    {"name": "users", "description": "RBAC-protected user management."},
+    {"name": "settings", "description": "Store currency, tax, COD rules, and feature toggles."},
+    {"name": "catalog", "description": "Generic categories, typed specs, variants, search, comparison, relations."},
+    {"name": "inventory", "description": "Row-locked stock, expiring checkout holds, serial/IMEI tracking."},
+    {"name": "pricing", "description": "Region/class tax rules and discount coupons."},
+    {"name": "cart-wishlist", "description": "Guest & logged-in carts, add-ons, merge-on-login, wishlist."},
+    {"name": "customers", "description": "Customer profiles, addresses, and admin COD risk controls."},
+    {"name": "shipping", "description": "Serviceable delivery zones, rates, and quotes."},
+    {"name": "orders-payments", "description": "Idempotent COD checkout, serial-on-pack, cash collection, refunds, invoices."},
+    {"name": "fulfillment-returns", "description": "Shipments, refused deliveries, returns, and replacements."},
+    {"name": "warranties", "description": "Warranty activation, lookup, and claim resolution."},
+    {"name": "reviews", "description": "Verified-purchase product reviews and moderation."},
+    {"name": "admin-reports-jobs", "description": "Sales analytics reports and PostgreSQL notification job queue."},
+    {"name": "admin-audit", "description": "Append-only administrative audit logs."},
+]
+
+
 def create_app() -> FastAPI:
     register_event_hooks()
     app = FastAPI(
         title=settings.PROJECT_NAME,
         version=settings.VERSION,
+        description=(
+            "Generic, data-driven e-commerce backend built on FastAPI, SQLAlchemy 2, and PostgreSQL. "
+            "Configured out-of-the-box for electronics retail (typed specs, comparison, IMEI/serial tracking, "
+            "warranties, COD anti-fraud controls, returns/replacements, and JSON+PDF invoices)."
+        ),
+        openapi_tags=OPENAPI_TAGS,
         lifespan=lifespan,
     )
     app.add_middleware(RequestContextMiddleware)

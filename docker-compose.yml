@@ -32,5 +32,48 @@ services:
       timeout: 3s
       retries: 10
 
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-storeDB}
+      SECRET_KEY: ${SECRET_KEY:-replace-with-a-random-secret-key-at-least-32-chars}
+      REFRESH_COOKIE_ENABLED: ${REFRESH_COOKIE_ENABLED:-true}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      RATE_LIMIT_BACKEND: ${RATE_LIMIT_BACKEND:-postgres}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-local}
+      STORAGE_LOCAL_DIR: /app/uploads
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+      SMS_BACKEND: ${SMS_BACKEND:-console}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - uploads:/app/uploads
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      api:
+        condition: service_started
+    command: ["uv", "run", "python", "-m", "scripts.run_worker"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-storeDB}
+      SECRET_KEY: ${SECRET_KEY:-replace-with-a-random-secret-key-at-least-32-chars}
+      EMAIL_BACKEND: ${EMAIL_BACKEND:-console}
+      SMS_BACKEND: ${SMS_BACKEND:-console}
+
 volumes:
   pgdata:
+  uploads:

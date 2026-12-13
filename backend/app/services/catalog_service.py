@@ -34,6 +34,7 @@ from app.schemas.catalog import (
     CategoryUpdate,
     ComparisonSpecRow,
     MediaCreate,
+    MediaRead,
     ProductAttributeInput,
     ProductAttributeRead,
     ProductComparisonResponse,
