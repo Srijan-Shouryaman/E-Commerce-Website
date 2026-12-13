@@ -11,6 +11,8 @@ from app.api.v1.endpoints import (
     inventory,
     orders,
     pricing,
+    reports,
+    reviews,
     settings,
     shipping,
     users,
@@ -33,3 +35,5 @@ api_router.include_router(shipping.router, tags=["shipping"])
 api_router.include_router(orders.router, tags=["orders-payments"])
 api_router.include_router(fulfillment.router, tags=["fulfillment-returns"])
 api_router.include_router(warranties.router, tags=["warranties"])
+api_router.include_router(reviews.router, tags=["reviews"])
+api_router.include_router(reports.router, tags=["admin-reports-jobs"])

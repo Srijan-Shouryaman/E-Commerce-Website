@@ -13,6 +13,7 @@ from app.models.inventory import (
     SerialNumber,
     StockReservation,
 )
+from app.models.job import Job
 from app.models.order import (
     Invoice,
     Order,
@@ -32,6 +33,7 @@ from app.models.product import (
 )
 from app.models.rate_limit_entry import RateLimitEntry
 from app.models.refresh_session import RefreshSession
+from app.models.review import Review
 from app.models.role import Role
 from app.models.shipping import ShippingRate, ShippingZone
 from app.models.store_setting import StoreSetting
@@ -55,6 +57,7 @@ __all__ = [
     "InventoryAdjustment",
     "InventoryItem",
     "Invoice",
+    "Job",
     "Order",
     "OrderItem",
     "OrderItemSerial",
@@ -69,8 +72,7 @@ __all__ = [
     "ProductVariant",
     "RateLimitEntry",
     "RefreshSession",
-    "ReturnItem",
-    "ReturnRequest",
+    "Review",
     "Role",
     "SerialNumber",
     "Shipment",
