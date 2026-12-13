@@ -6,6 +6,7 @@ from app.api.v1.endpoints import (
     cart,
     catalog,
     customers,
+    fulfillment,
     health,
     inventory,
     orders,
@@ -13,6 +14,7 @@ from app.api.v1.endpoints import (
     settings,
     shipping,
     users,
+    warranties,
 )
 
 api_router = APIRouter()
@@ -29,3 +31,5 @@ api_router.include_router(pricing.router, tags=["pricing"])
 api_router.include_router(cart.router, tags=["cart-wishlist"])
 api_router.include_router(shipping.router, tags=["shipping"])
 api_router.include_router(orders.router, tags=["orders-payments"])
+api_router.include_router(fulfillment.router, tags=["fulfillment-returns"])
+api_router.include_router(warranties.router, tags=["warranties"])

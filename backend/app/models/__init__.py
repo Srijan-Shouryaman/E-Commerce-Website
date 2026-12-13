@@ -5,6 +5,7 @@ from app.models.brand import Brand
 from app.models.cart import Cart, CartItem, WishlistItem
 from app.models.category import AttributeDefinition, Category, CategoryAttribute
 from app.models.customer_profile import CustomerProfile
+from app.models.fulfillment import ReturnItem, ReturnRequest, Shipment
 from app.models.idempotency_key import IdempotencyKey
 from app.models.inventory import (
     InventoryAdjustment,
@@ -36,6 +37,7 @@ from app.models.shipping import ShippingRate, ShippingZone
 from app.models.store_setting import StoreSetting
 from app.models.user import User
 from app.models.vendor import Vendor
+from app.models.warranty import Warranty, WarrantyClaim
 
 __all__ = [
     "Address",
@@ -67,8 +69,11 @@ __all__ = [
     "ProductVariant",
     "RateLimitEntry",
     "RefreshSession",
+    "ReturnItem",
+    "ReturnRequest",
     "Role",
     "SerialNumber",
+    "Shipment",
     "ShippingRate",
     "ShippingZone",
     "StockReservation",
@@ -76,5 +81,7 @@ __all__ = [
     "TaxRule",
     "User",
     "Vendor",
+    "Warranty",
+    "WarrantyClaim",
     "WishlistItem",
 ]

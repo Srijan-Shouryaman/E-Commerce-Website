@@ -807,6 +807,9 @@ def update_order_status(
             for assign in item.serial_assignments:
                 if assign.released_at is None:
                     assign.serial_number.status = "delivered"
+        from app.services import warranty_service
+
+        warranty_service.activate_warranties_for_order(db, order)
     elif data.status in {"cancelled", "refused"}:
         _handle_order_abort(
             db,
